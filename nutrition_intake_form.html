@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استبيان التقييم الغذائي الأولي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #6b8f71;
+    --sage-light: #a8c5ad;
+    --cream: #faf7f2;
+    --warm-brown: #8b6f47;
+    --dark: #2c3e2d;
+    --accent: #c9a96e;
+    --card-bg: #ffffff;
+    --border: #e0d9d0;
+    --error: #c0392b;
+    --success: #6b8f71;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(107,143,113,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(201,169,110,0.08) 0%, transparent 50%);
+  }
+
+  .hero {
+    background: linear-gradient(135deg, var(--sage) 0%, #4a7050 60%, var(--warm-brown) 100%);
+    color: white;
+    padding: 50px 30px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+    animation: shimmer 6s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(5%, 5%); }
+  }
+
+  .hero-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .hero h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1rem;
+    opacity: 0.85;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .progress-bar {
+    background: rgba(255,255,255,0.2);
+    height: 4px;
+    border-radius: 2px;
+    margin-top: 30px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: white;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin-top: 8px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  .section-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 20px rgba(44,62,45,0.06);
+    border: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .section-card:nth-child(1) { animation-delay: 0.1s; }
+  .section-card:nth-child(2) { animation-delay: 0.2s; }
+  .section-card:nth-child(3) { animation-delay: 0.3s; }
+  .section-card:nth-child(4) { animation-delay: 0.4s; }
+  .section-card:nth-child(5) { animation-delay: 0.5s; }
+  .section-card:nth-child(6) { animation-delay: 0.6s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--cream);
+  }
+
+  .section-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-light));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  .section-subtitle {
+    font-size: 0.82rem;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #555;
+  }
+
+  label span.required {
+    color: var(--accent);
+    margin-right: 2px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  select,
+  textarea {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    color: var(--dark);
+    background: #fefefe;
+    transition: all 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(107,143,113,0.12);
+    background: white;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+  }
+
+  .checkbox-group, .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .checkbox-group label, .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--dark);
+    user-select: none;
+  }
+
+  .checkbox-group label:hover, .radio-group label:hover {
+    border-color: var(--sage-light);
+    background: rgba(107,143,113,0.05);
+  }
+
+  .checkbox-group input[type="checkbox"],
+  .radio-group input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--sage);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .checkbox-group label:has(input:checked),
+  .radio-group label:has(input:checked) {
+    border-color: var(--sage);
+    background: rgba(107,143,113,0.1);
+    color: var(--dark);
+    font-weight: 500;
+  }
+
+  .scale-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .scale-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    color: #666;
+  }
+
+  .scale-btn:hover { border-color: var(--sage); color: var(--sage); }
+  .scale-btn.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #999;
+    margin-top: 6px;
+  }
+
+  .submit-area {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .submit-btn {
+    background: linear-gradient(135deg, var(--sage), #4a7050);
+    color: white;
+    border: none;
+    padding: 16px 60px;
+    border-radius: 50px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(107,143,113,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(107,143,113,0.4);
+  }
+
+  .submit-btn:active { transform: translateY(0); }
+
+  .submit-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  }
+
+  .note {
+    background: rgba(201,169,110,0.1);
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: var(--warm-brown);
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  .note::before { content: '💡 '; }
+
+  .success-msg {
+    display: none;
+    background: linear-gradient(135deg, var(--sage), #4a7050);
+    color: white;
+    border-radius: 20px;
+    padding: 50px 30px;
+    text-align: center;
+    margin-top: 30px;
+  }
+
+  .success-msg h2 { font-size: 1.8rem; margin-bottom: 12px; }
+  .success-msg p { opacity: 0.9; line-height: 1.7; }
+  .success-icon { font-size: 60px; margin-bottom: 16px; display: block; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 1.6rem; }
+    .section-card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="hero-icon">🌿</span>
+  <h1>استبيان التقييم الغذائي الأولي</h1>
+  <p>أهلاً بك! يرجى تعبئة هذا الاستبيان بدقة لمساعدتنا في تصميم خطة غذائية علاجية مخصصة لك</p>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <p class="progress-text" id="progressText">اكتمل 0٪</p>
+</div>
+
+<div class="container">
+  <form id="mainForm" action="https://formspree.io/f/mreajdvj" method="POST" novalidate>
+
+    <input type="hidden" name="_replyto" value="aaishamahmoud72@gmail.com">
+    <input type="hidden" name="_subject" value="📋 استبيان تغذية جديد - مشتركة جديدة">
+    <input type="hidden" name="_language" value="ar">
+    <input type="hidden" name="_next" value="">
+
+    <!-- القسم 1: البيانات الشخصية -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">👤</div>
+        <div>
+          <div class="section-title">البيانات الشخصية</div>
+          <div class="section-subtitle">معلومات أساسية عنك</div>
+        </div>
+      </div>
+      
+      <div class="form-row" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>الاسم الكامل <span class="required">*</span></label>
+          <input type="text" name="full_name" placeholder="اسمك الكامل" required>
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف / واتساب <span class="required">*</span></label>
+          <input type="tel" name="phone" placeholder="01xxxxxxxxx" required>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>تاريخ الميلاد <span class="required">*</span></label>
+          <input type="date" name="birthdate" required>
+        </div>
+        <div class="form-group">
+          <label>الجنس <span class="required">*</span></label>
+          <select name="gender" required>
+            <option value="">اختر...</option>
+            <option>ذكر</option>
+            <option>أنثى</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row triple" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>الوزن الحالي (كجم) <span class="required">*</span></label>
+          <input type="number" name="weight" placeholder="70" required>
+        </div>
+        <div class="form-group">
+          <label>الطول (سم) <span class="required">*</span></label>
+          <input type="number" name="height" placeholder="170" required>
+        </div>
+        <div class="form-group">
+          <label>الوزن المستهدف (كجم)</label>
+          <input type="number" name="target_weight" placeholder="65">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>الحالة الاجتماعية</label>
+          <select name="marital_status">
+            <option value="">اختر...</option>
+            <option>أعزب / عزباء</option>
+            <option>متزوج/ة</option>
+            <option>مطلق/ة</option>
+            <option>أرمل/ة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المهنة / طبيعة العمل</label>
+          <input type="text" name="job" placeholder="مثال: موظف مكتبي، أم منزلية...">
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم 2: الهدف والتاريخ الطبي -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🏥</div>
+        <div>
+          <div class="section-title">الهدف الغذائي والتاريخ الصحي</div>
+          <div class="section-subtitle">معلومات طبية ضرورية لتصميم الخطة</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>ما الهدف الرئيسي من الانضمام؟ <span class="required">*</span></label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="goal" value="fatloss"> فقدان الوزن / الدهون</label>
+          <label><input type="checkbox" name="goal" value="gain"> زيادة الوزن / الكتلة</label>
+          <label><input type="checkbox" name="goal" value="maintain"> المحافظة على الوزن</label>
+          <label><input type="checkbox" name="goal" value="disease"> ضبط مرض مزمن</label>
+          <label><input type="checkbox" name="goal" value="energy"> تحسين الطاقة والصحة العامة</label>
+          <label><input type="checkbox" name="goal" value="sports"> تحسين الأداء الرياضي</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل تعاني من أي من الحالات الصحية التالية؟</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="conditions" value="diabetes"> سكري</label>
+          <label><input type="checkbox" name="conditions" value="bp"> ضغط الدم</label>
+          <label><input type="checkbox" name="conditions" value="thyroid"> أمراض الغدة الدرقية</label>
+          <label><input type="checkbox" name="conditions" value="cholesterol"> ارتفاع الكوليسترول</label>
+          <label><input type="checkbox" name="conditions" value="pcos"> تكيس المبايض</label>
+          <label><input type="checkbox" name="conditions" value="kidney"> أمراض الكلى</label>
+          <label><input type="checkbox" name="conditions" value="liver"> أمراض الكبد</label>
+          <label><input type="checkbox" name="conditions" value="gut"> أمراض الجهاز الهضمي</label>
+          <label><input type="checkbox" name="conditions" value="heart"> أمراض القلب</label>
+          <label><input type="checkbox" name="conditions" value="none"> لا يوجد</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل تتناول أدوية حالياً؟ وما هي؟</label>
+        <textarea name="medications" placeholder="اذكر اسم الدواء والجرعة إن أمكن..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>هل سبق وخضعت لعمليات جراحية؟</label>
+          <select name="surgeries">
+            <option value="">اختر...</option>
+            <option>لا</option>
+            <option>نعم</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>إن كان نعم، اذكر التفاصيل</label>
+          <input type="text" name="surgeries_detail" placeholder="نوع العملية وتاريخها تقريباً">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>للسيدات: الحالة الإنجابية</label>
+        <div class="radio-group">
+          <label><input type="radio" name="female_status" value="none"> لا ينطبق</label>
+          <label><input type="radio" name="female_status" value="pregnant"> حامل</label>
+          <label><input type="radio" name="female_status" value="breastfeeding"> مرضعة</label>
+          <label><input type="radio" name="female_status" value="menopause"> سن اليأس</label>
+          <label><input type="radio" name="female_status" value="regular"> دورة منتظمة</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل لديك أي مشكلة في الجهاز الهضمي أو اضطراب هضمي؟</label>
+        <div class="radio-group" style="margin-bottom:10px;">
+          <label><input type="radio" name="digestive_issues" value="no" onclick="toggleDigestive(false)"> لا</label>
+          <label><input type="radio" name="digestive_issues" value="yes" onclick="toggleDigestive(true)"> نعم</label>
+        </div>
+        <div id="digestiveDetail" style="display:none;">
+          <div class="checkbox-group" style="margin-bottom:10px;">
+            <label><input type="checkbox" name="digestive_type" value="constipation"> إمساك</label>
+            <label><input type="checkbox" name="digestive_type" value="diarrhea"> إسهال</label>
+            <label><input type="checkbox" name="digestive_type" value="ibs"> القولون العصبي</label>
+            <label><input type="checkbox" name="digestive_type" value="bloating"> انتفاخ وغازات</label>
+            <label><input type="checkbox" name="digestive_type" value="reflux"> ارتجاع المريء / حموضة</label>
+            <label><input type="checkbox" name="digestive_type" value="crohns"> كرون أو التهاب القولون</label>
+            <label><input type="checkbox" name="digestive_type" value="other_gut"> أخرى</label>
+          </div>
+          <textarea name="digestive_detail" placeholder="يرجى ذكر التفاصيل..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>هل لديك أي حساسية غذائية؟</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="allergy" value="gluten"> غلوتين</label>
+          <label><input type="checkbox" name="allergy" value="lactose"> لاكتوز / ألبان</label>
+          <label><input type="checkbox" name="allergy" value="eggs"> بيض</label>
+          <label><input type="checkbox" name="allergy" value="nuts"> مكسرات</label>
+          <label><input type="checkbox" name="allergy" value="seafood"> مأكولات بحرية</label>
+          <label><input type="checkbox" name="allergy" value="soy"> صويا</label>
+          <label><input type="checkbox" name="allergy" value="none"> لا يوجد</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم 3: العادات الغذائية -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🍽️</div>
+        <div>
+          <div class="section-title">العادات الغذائية الحالية</div>
+          <div class="section-subtitle">ما تأكله يومياً يساعدنا في فهم نمطك</div>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>كم عدد وجباتك الرئيسية يومياً؟</label>
+          <div class="radio-group">
+            <label><input type="radio" name="meals_count" value="1"> وجبة</label>
+            <label><input type="radio" name="meals_count" value="2"> وجبتين</label>
+            <label><input type="radio" name="meals_count" value="3"> 3 وجبات</label>
+            <label><input type="radio" name="meals_count" value="more"> أكثر</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>هل تتناول وجبة الإفطار يومياً؟</label>
+          <div class="radio-group">
+            <label><input type="radio" name="breakfast" value="daily"> دائماً</label>
+            <label><input type="radio" name="breakfast" value="sometimes"> أحياناً</label>
+            <label><input type="radio" name="breakfast" value="never"> نادراً</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل تتناول وجبات خفيفة بين الوجبات؟</label>
+        <div class="radio-group">
+          <label><input type="radio" name="snacks" value="never"> لا</label>
+          <label><input type="radio" name="snacks" value="healthy"> نعم، صحية</label>
+          <label><input type="radio" name="snacks" value="unhealthy"> نعم، غير صحية</label>
+          <label><input type="radio" name="snacks" value="mixed"> نعم، متنوعة</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>ما الأطعمة التي تتناولها بكثرة؟</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="frequent_foods" value="fast"> وجبات سريعة</label>
+          <label><input type="checkbox" name="frequent_foods" value="sweets"> حلويات وسكريات</label>
+          <label><input type="checkbox" name="frequent_foods" value="bread"> خبز ومعجنات</label>
+          <label><input type="checkbox" name="frequent_foods" value="protein"> لحوم ودواجن</label>
+          <label><input type="checkbox" name="frequent_foods" value="vegetables"> خضروات وفواكه</label>
+          <label><input type="checkbox" name="frequent_foods" value="dairy"> ألبان وأجبان</label>
+          <label><input type="checkbox" name="frequent_foods" value="fried"> أطعمة مقلية</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>كم كوب ماء تشرب يومياً (تقريباً)؟</label>
+        <div class="radio-group">
+          <label><input type="radio" name="water" value="less2"> أقل من 2 أكواب</label>
+          <label><input type="radio" name="water" value="2-4"> 2 - 4 أكواب</label>
+          <label><input type="radio" name="water" value="5-7"> 5 - 7 أكواب</label>
+          <label><input type="radio" name="water" value="8+"> 8 أكواب أو أكثر</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل تتناول مشروبات منبهة؟</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="drinks" value="coffee"> قهوة</label>
+          <label><input type="checkbox" name="drinks" value="tea"> شاي</label>
+          <label><input type="checkbox" name="drinks" value="energy"> مشروبات طاقة</label>
+          <label><input type="checkbox" name="drinks" value="soda"> مشروبات غازية</label>
+          <label><input type="checkbox" name="drinks" value="none"> لا شيء</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل لديك أي عدم تحمّل أو حساسية اتجاه طعام معين؟</label>
+        <div class="radio-group" style="margin-bottom:10px;">
+          <label><input type="radio" name="intolerance_yn" value="no" onclick="toggleIntolerance(false)"> لا</label>
+          <label><input type="radio" name="intolerance_yn" value="yes" onclick="toggleIntolerance(true)"> نعم</label>
+        </div>
+        <div id="intoleranceDetail" style="display:none;">
+          <div class="checkbox-group" style="margin-bottom:10px;">
+            <label><input type="checkbox" name="intolerance_type" value="lactose"> عدم تحمّل اللاكتوز</label>
+            <label><input type="checkbox" name="intolerance_type" value="gluten"> عدم تحمّل الغلوتين (سيلياك)</label>
+            <label><input type="checkbox" name="intolerance_type" value="fructose"> عدم تحمّل الفركتوز</label>
+            <label><input type="checkbox" name="intolerance_type" value="eggs"> حساسية البيض</label>
+            <label><input type="checkbox" name="intolerance_type" value="nuts_allergy"> حساسية المكسرات</label>
+            <label><input type="checkbox" name="intolerance_type" value="seafood_allergy"> حساسية مأكولات بحرية</label>
+            <label><input type="checkbox" name="intolerance_type" value="other_intol"> أخرى</label>
+          </div>
+          <textarea name="intolerance_detail" placeholder="يرجى ذكر التفاصيل وشدة الأعراض..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>هل تأكل خارج المنزل كثيراً (مطاعم / طلبات)؟</label>
+        <div class="radio-group">
+          <label><input type="radio" name="eating_out" value="daily"> يومياً تقريباً</label>
+          <label><input type="radio" name="eating_out" value="3-4"> 3-4 مرات أسبوعياً</label>
+          <label><input type="radio" name="eating_out" value="1-2"> مرة أو مرتين أسبوعياً</label>
+          <label><input type="radio" name="eating_out" value="rare"> نادراً</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم 4: النشاط البدني -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🏃</div>
+        <div>
+          <div class="section-title">النشاط البدني ونمط الحياة</div>
+          <div class="section-subtitle">مستوى حركتك يؤثر على احتياجاتك الغذائية</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>ما مستوى نشاطك البدني الحالي؟</label>
+        <div class="radio-group">
+          <label><input type="radio" name="activity" value="sedentary"> قليل الحركة (مكتبي بالكامل)</label>
+          <label><input type="radio" name="activity" value="light"> خفيف (مشي بسيط)</label>
+          <label><input type="radio" name="activity" value="moderate"> متوسط (تمرين 1-3 أيام)</label>
+          <label><input type="radio" name="activity" value="active"> نشط (4-5 أيام)</label>
+          <label><input type="radio" name="activity" value="very_active"> نشط جداً (يومياً)</label>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>نوع الرياضة الممارسة</label>
+          <input type="text" name="sport_type" placeholder="مثال: مشي، جيم، سباحة، يوغا...">
+        </div>
+        <div class="form-group">
+          <label>كم مرة أسبوعياً؟</label>
+          <select name="sport_freq">
+            <option value="">اختر...</option>
+            <option>لا أمارس</option>
+            <option>مرة واحدة</option>
+            <option>مرتان</option>
+            <option>3 مرات</option>
+            <option>4-5 مرات</option>
+            <option>يومياً</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>كم ساعة تنام في الليل تقريباً؟</label>
+        <div class="radio-group">
+          <label><input type="radio" name="sleep" value="less5"> أقل من 5 ساعات</label>
+          <label><input type="radio" name="sleep" value="5-6"> 5 - 6 ساعات</label>
+          <label><input type="radio" name="sleep" value="7-8"> 7 - 8 ساعات</label>
+          <label><input type="radio" name="sleep" value="more8"> أكثر من 8 ساعات</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ما مستوى الضغط النفسي في حياتك؟</label>
+        <div class="scale-group">
+          <span style="font-size:0.85rem;color:#888;">1</span>
+          <button type="button" class="scale-btn" data-name="stress" data-value="1">1</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="2">2</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="3">3</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="4">4</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="5">5</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="6">6</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="7">7</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="8">8</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="9">9</button>
+          <button type="button" class="scale-btn" data-name="stress" data-value="10">10</button>
+        </div>
+        <div class="scale-labels">
+          <span>لا يوجد ضغط</span>
+          <span>ضغط شديد جداً</span>
+        </div>
+        <input type="hidden" name="stress" id="stressInput">
+      </div>
+    </div>
+
+    <!-- القسم 5: التاريخ مع الحمية -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">📋</div>
+        <div>
+          <div class="section-title">تجربتك السابقة مع الحمية</div>
+          <div class="section-subtitle">لفهم ما نجح ومالم ينجح معك سابقاً</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل سبق وحاولت إنقاص وزنك أو اتباع نظام غذائي؟</label>
+        <div class="radio-group">
+          <label><input type="radio" name="prev_diet" value="no"> لا</label>
+          <label><input type="radio" name="prev_diet" value="yes_success"> نعم ونجحت</label>
+          <label><input type="radio" name="prev_diet" value="yes_fail"> نعم ولم تنجح</label>
+          <label><input type="radio" name="prev_diet" value="yes_partial"> نعم، نتائج جزئية</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>ما أكبر تحدي واجهته في الالتزام بالنظام الغذائي؟</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="challenges" value="hunger"> الجوع الشديد</label>
+          <label><input type="checkbox" name="challenges" value="cravings"> الرغبة في الحلويات</label>
+          <label><input type="checkbox" name="challenges" value="social"> المناسبات والأسرة</label>
+          <label><input type="checkbox" name="challenges" value="time"> ضيق الوقت</label>
+          <label><input type="checkbox" name="challenges" value="boredom"> الملل من الأكل المكرر</label>
+          <label><input type="checkbox" name="challenges" value="emotional"> الأكل العاطفي</label>
+          <label><input type="checkbox" name="challenges" value="cost"> التكلفة</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>هل تتناول مكملات غذائية حالياً؟</label>
+        <input type="text" name="supplements" placeholder="مثال: فيتامين D، بروتين، أوميغا 3... أو لا يوجد">
+      </div>
+
+      <div class="form-group">
+        <label>هل هناك أطعمة تكرهها أو لا تتناولها لأسباب دينية أو شخصية؟</label>
+        <textarea name="food_restrictions" placeholder="اذكر أي أطعمة تريد استبعادها من الخطة..."></textarea>
+      </div>
+    </div>
+
+    <!-- القسم 6: ملاحظات إضافية -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">💬</div>
+        <div>
+          <div class="section-title">ملاحظات إضافية</div>
+          <div class="section-subtitle">أي معلومات أخرى تريد مشاركتها</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>هل هناك أي معلومة إضافية تود مشاركتها مع الأخصائية؟</label>
+        <textarea name="extra_notes" placeholder="أي شيء تراه مهماً ومفيداً لخطتك..."></textarea>
+      </div>
+
+      <div class="note">
+        جميع المعلومات المُدخلة سرية تماماً وتُستخدم فقط لأغراض التقييم الغذائي وتصميم خطتك الشخصية.
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="submit" class="submit-btn">✅ إرسال الاستبيان</button>
+    </div>
+
+  </form>
+
+  <div class="success-msg" id="successMsg">
+    <span class="success-icon">🎉</span>
+    <h2>تم الإرسال بنجاح!</h2>
+    <p>شكراً لك! تم استلام استبيانك بنجاح.<br>ستتواصل معك الأخصائية قريباً لمراجعة بياناتك وبدء رحلتك الغذائية 🌿</p>
+  </div>
+</div>
+
+<script>
+  // Toggle functions for conditional fields
+  function toggleDigestive(show) {
+    document.getElementById('digestiveDetail').style.display = show ? 'block' : 'none';
+  }
+  function toggleIntolerance(show) {
+    document.getElementById('intoleranceDetail').style.display = show ? 'block' : 'none';
+  }
+
+  // Progress tracking
+  function updateProgress() {
+    const form = document.getElementById('mainForm');
+    const required = form.querySelectorAll('input[required], select[required]');
+    const allFields = form.querySelectorAll('input[type="text"], input[type="number"], input[type="tel"], input[type="date"], select, textarea, input[type="radio"]:checked, input[type="checkbox"]:checked');
+    const filled = form.querySelectorAll('input[type="text"][value!=""], input[type="radio"]:checked, input[type="checkbox"]:checked, textarea');
+    
+    let total = form.querySelectorAll('.form-group').length;
+    let done = 0;
+
+    // Count sections with any answer
+    form.querySelectorAll('.form-group').forEach(group => {
+      const inputs = group.querySelectorAll('input, select, textarea');
+      inputs.forEach(input => {
+        if (input.type === 'radio' && input.checked) done++;
+        if (input.type === 'checkbox' && input.checked) { done++; }
+        if (input.type === 'text' && input.value.trim()) done++;
+        if (input.type === 'number' && input.value) done++;
+        if (input.type === 'date' && input.value) done++;
+        if (input.tagName === 'SELECT' && input.value) done++;
+        if (input.tagName === 'TEXTAREA' && input.value.trim()) done++;
+      });
+    });
+
+    const pct = Math.min(100, Math.round((done / (total * 1.5)) * 100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `اكتمل ${pct}٪`;
+  }
+
+  document.getElementById('mainForm').addEventListener('input', updateProgress);
+  document.getElementById('mainForm').addEventListener('change', updateProgress);
+
+  // Scale buttons
+  document.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const name = this.dataset.name;
+      document.querySelectorAll(`.scale-btn[data-name="${name}"]`).forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById(name + 'Input').value = this.dataset.value;
+      updateProgress();
+    });
+  });
+
+  // Form submit
+  document.getElementById('mainForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const name = this.elements['full_name'].value.trim();
+    const phone = this.elements['phone'].value.trim();
+    const birthdate = this.elements['birthdate'].value;
+    const weight = this.elements['weight'].value;
+    const height = this.elements['height'].value;
+    
+    if (!name || !phone || !birthdate || !weight || !height) {
+      alert('⚠️ يرجى تعبئة جميع الحقول الإلزامية المُشار إليها بـ *');
+      return;
+    }
+
+    const submitBtn = this.querySelector('.submit-btn');
+    submitBtn.textContent = '⏳ جاري الإرسال...';
+    submitBtn.disabled = true;
+
+    const formData = new FormData(this);
+
+    try {
+      const response = await fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('progressText').textContent = 'اكتمل 100٪';
+        this.style.display = 'none';
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('successMsg').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        submitBtn.textContent = '✅ إرسال الاستبيان';
+        submitBtn.disabled = false;
+        alert('⚠️ حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى.');
+      }
+    } catch (error) {
+      submitBtn.textContent = '✅ إرسال الاستبيان';
+      submitBtn.disabled = false;
+      alert('⚠️ تعذّر الاتصال. تأكدي من الإنترنت وحاولي مرة أخرى.');
+    }
+  });
+</script>
+</body>
+</html>
